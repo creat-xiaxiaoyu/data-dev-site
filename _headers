@@ -1,0 +1,22 @@
+# Cloudflare Pages 缓存策略
+# 目的：减少跨境回源，让边缘节点直接响应，缓解国内访问 Cloudflare 链路抖动导致的白屏/超时
+
+# 首页及各页面 HTML：允许边缘缓存，避免每次请求都 DYNAMIC 回源
+# CF Pages 每次部署会自动 purge 缓存，不会出现改了看不到更新
+/
+  Cache-Control: public, max-age=300, s-maxage=3600
+  X-Content-Type-Options: nosniff
+
+/*.html
+  Cache-Control: public, max-age=300, s-maxage=3600
+
+# 静态资源：长期缓存，减少 REVALIDATED 回源
+/style.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/script.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=604800
+  Access-Control-Allow-Origin: *
